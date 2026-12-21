@@ -3,19 +3,11 @@ name: CI
 on:
   push:
 
+# TEST ONLY (drop before handing over): mobile jobs only, so ci-mobile runs leave
+# runners and cache space to the other fork branches.
 jobs:
   format:
     uses: ./.github/workflows/format.yml
-
-  desktop:
-    needs: format
-    uses: ./.github/workflows/build-desktop.yml
-    secrets: inherit
-
-  console:
-    needs: format
-    uses: ./.github/workflows/build-console.yml
-    secrets: inherit
 
   mobile:
     needs: format
