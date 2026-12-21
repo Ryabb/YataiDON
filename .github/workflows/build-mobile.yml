@@ -82,21 +82,11 @@ jobs:
       - name: Cache CMake configure
         uses: actions/cache@v4
         with:
-          # The configure results only: ccache covers the compile, and restored objects were
-          # rebuilt anyway because the checkout makes every source newer than them.
-          path: |
-            platform/android/app/.cxx
-            !platform/android/app/.cxx/**/*.o
-            !platform/android/app/.cxx/**/*.a
-            !platform/android/app/.cxx/**/*.so
-          key: android-cmake-configure-ndk30-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'platform/android/app/build.gradle*') }}
-          restore-keys: android-cmake-configure-ndk30-
-
-      - name: "TEST: restored .cxx"
-        run: |
-          [ -d platform/android/app/.cxx ] || { echo "no .cxx"; exit 0; }
-          echo "restored objects: $(find platform/android/app/.cxx -name '*.o' | wc -l)"
-          du -sh platform/android/app/.cxx
+          path: platform/android/app/.cxx
+          key: android-cxx-ndk30-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'platform/android/app/build.gradle*') }}
+          # After a CMake change, start from the last tree: the configure checks, fetched
+          # dependencies and their objects are reused, and ccache covers what recompiles.
+          restore-keys: android-cxx-ndk30-
 
       - name: Cache host shaderc
         id: cache-shaderc
@@ -159,14 +149,6 @@ jobs:
       - name: ccache statistics
         if: always()
         run: ccache -s
-
-      - name: "TEST: what is in .cxx"
-        if: always()
-        run: |
-          cd platform/android/app/.cxx
-          echo "objects: $(find . -name '*.o' | wc -l), $(find . -name '*.o' -print0 | du -ch --files0-from=- | tail -1)"
-          echo "archives: $(find . -name '*.a' -print0 | du -ch --files0-from=- | tail -1)"
-          du -sh . ; du -h --max-depth=5 . | sort -h | tail -25
 
       - name: Upload Android package
         uses: actions/upload-artifact@v4
