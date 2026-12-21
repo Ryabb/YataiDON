@@ -21,6 +21,7 @@ jobs:
       BUILD_JOBS: 4
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
+      CCACHE_LOGFILE: /tmp/ccache.log
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
 
@@ -170,6 +171,7 @@ jobs:
       BUILD_JOBS: 4
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
+      CCACHE_LOGFILE: /tmp/ccache.log
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
 
@@ -340,6 +342,19 @@ jobs:
           cp "$DEPS/media/iconv/include/iconv.h" "$DEVKITPRO/portlibs/switch/include/"
           bash platform/switch/build-game.sh
 
+      - name: TEST ccache diagnostics
+        if: always()
+        run: |
+          echo "PWD=$PWD CCACHE_DIR=$CCACHE_DIR"; ccache --version | head -1
+          ls -ld "$CCACHE_DIR" .ccache 2>&1; du -sh "$CCACHE_DIR" .ccache 2>&1
+          ccache -s -v
+          if [ -f "$CCACHE_LOGFILE" ]; then
+            grep -o "Result: .*" "$CCACHE_LOGFILE" | sort | uniq -c | sort -rn | head -20
+            grep -m30 -i "Failed\|unsupported\|too new\|Disabling\|not cacheable\|miss" "$CCACHE_LOGFILE" | cut -c1-300
+          fi
+          grep -m3 -i "launcher\|ccache" platform/switch*/build/CMakeCache.txt 2>/dev/null
+          grep -m2 "ccache" platform/switch*/build/build.ninja 2>/dev/null | cut -c1-300
+
       - name: Package
         run: |
           mkdir -p release/stage/switch/YataiDON
@@ -367,6 +382,7 @@ jobs:
       BUILD_JOBS: 4
       CCACHE_DIR: ${{ github.workspace }}/.ccache
       CCACHE_MAXSIZE: 500M
+      CCACHE_LOGFILE: /tmp/ccache.log
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
 
@@ -456,6 +472,19 @@ jobs:
         run: |
           source "$DEVKITPRO/switch2vars.sh"
           bash platform/switch2/build-game.sh
+
+      - name: TEST ccache diagnostics
+        if: always()
+        run: |
+          echo "PWD=$PWD CCACHE_DIR=$CCACHE_DIR"; ccache --version | head -1
+          ls -ld "$CCACHE_DIR" .ccache 2>&1; du -sh "$CCACHE_DIR" .ccache 2>&1
+          ccache -s -v
+          if [ -f "$CCACHE_LOGFILE" ]; then
+            grep -o "Result: .*" "$CCACHE_LOGFILE" | sort | uniq -c | sort -rn | head -20
+            grep -m30 -i "Failed\|unsupported\|too new\|Disabling\|not cacheable\|miss" "$CCACHE_LOGFILE" | cut -c1-300
+          fi
+          grep -m3 -i "launcher\|ccache" platform/switch*/build/CMakeCache.txt 2>/dev/null
+          grep -m2 "ccache" platform/switch*/build/build.ninja 2>/dev/null | cut -c1-300
 
       - name: Package
         run: |
