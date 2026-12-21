@@ -136,7 +136,10 @@ jobs:
         run: |
           ccache -z
           ./gradlew assembleRelease --no-daemon -PgfxBackend=bgfx
-          ccache -s
+
+      - name: ccache statistics
+        if: always()
+        run: ccache -s
 
       - name: Upload Android package
         uses: actions/upload-artifact@v4
@@ -236,7 +239,10 @@ jobs:
             -DCMAKE_XCODE_ATTRIBUTE_CLANG_ENABLE_EXPLICIT_MODULES=NO \
             -DNETWORK_URL="$NETWORK_URL" \
             -DNETWORK_AUTH_KEY="$NETWORK_AUTH_KEY"
-          ccache -s
+
+      - name: ccache statistics
+        if: always()
+        run: ccache -s
 
       - name: Package
         run: |
