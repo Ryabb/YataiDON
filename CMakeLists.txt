@@ -474,3 +474,4 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT WIN32 AND NOT ANDROID AND NOT IOS)
 endif()
 message(STATUS "===============================================================")
 message(STATUS "")
+# TEST: touch to change the CMake cache keys
