@@ -170,7 +170,9 @@ jobs:
       MESA_SWITCH_RUST_TARGET: aarch64-unknown-linux-gnu
       BUILD_JOBS: 4
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 500M
+      # one -O3 build is close to 500M: a smaller limit evicts entries mid-build that the same build
+      # still needs. The Build step trims what it did not use.
+      CCACHE_MAXSIZE: 2G
       CCACHE_LOGFILE: /tmp/ccache.log
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -340,7 +342,10 @@ jobs:
           # The game finds GNU libiconv through portlibs; the image ships none.
           cp "$DEPS/media/lib/libiconv.a" "$DEVKITPRO/portlibs/switch/lib/"
           cp "$DEPS/media/iconv/include/iconv.h" "$DEVKITPRO/portlibs/switch/include/"
+          start=$(date +%s)
           bash platform/switch/build-game.sh
+          # keep only what this build used, so the saved cache does not grow
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
 
       - name: TEST ccache diagnostics
         if: always()
@@ -381,7 +386,8 @@ jobs:
       DEPS: /opt/switch2-deps
       BUILD_JOBS: 4
       CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 500M
+      # see build-switch
+      CCACHE_MAXSIZE: 2G
       CCACHE_LOGFILE: /tmp/ccache.log
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
@@ -471,7 +477,10 @@ jobs:
           YATAIDON_MEDIA_LIBRARY_DIR: /opt/switch2-deps/media/lib
         run: |
           source "$DEVKITPRO/switch2vars.sh"
+          start=$(date +%s)
           bash platform/switch2/build-game.sh
+          # keep only what this build used, so the saved cache does not grow
+          ccache --evict-older-than "$(( $(date +%s) - start + 60 ))s"
 
       - name: TEST ccache diagnostics
         if: always()
