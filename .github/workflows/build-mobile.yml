@@ -79,6 +79,19 @@ jobs:
           path: .cmake-deps
           key: android-cmake-deps-ndk30-${{ hashFiles('cmake/deps.cmake') }}
 
+      - name: Cache CMake configure
+        uses: actions/cache@v4
+        with:
+          # The configure results only: ccache covers the compile, and restored objects were
+          # rebuilt anyway because the checkout makes every source newer than them.
+          path: |
+            platform/android/app/.cxx
+            !platform/android/app/.cxx/**/*.o
+            !platform/android/app/.cxx/**/*.a
+            !platform/android/app/.cxx/**/*.so
+          key: android-cmake-configure-ndk30-${{ hashFiles('CMakeLists.txt', 'cmake/**', 'platform/android/app/build.gradle*') }}
+          restore-keys: android-cmake-configure-ndk30-
+
       - name: Cache host shaderc
         id: cache-shaderc
         uses: actions/cache@v4
